@@ -1,31 +1,19 @@
-import json
-from pydantic import BaseModel, Field, ValidationError
+# Task 02: Structured Output
 
-class UserProfile(BaseModel):
-    name: str
-    age: int = Field(ge=18, le=100)
-    role: str
+## Overview
+This script ensures that a model returns reliable, typed JSON output that strictly adheres to a predefined schema.
 
-def mock_llm_call(attempt: int) -> str:
-    if attempt == 1:
-        return '{"name": "Ananya", "age": "twenty"}'
-    else:
-        return '{"name": "Ananya", "age": 21, "role": "AI Intern"}'
+## Key Components
+- **Schema:** Defined using a Pydantic `BaseModel` (`UserProfile`) to enforce strict field names and data types.
+- **Validation:** Uses `model_validate_json()` to verify the model's response and immediately reject malformed or invalid outputs.
+- **Retry Path:** Automatically retries the request up to a maximum limit whenever validation fails, ensuring only valid data is returned.
 
-def get_valid_output(max_retries: int = 3) -> UserProfile:
-    for attempt in range(1, max_retries + 1):
-        print(f"Attempt {attempt}: Requesting output from model...")
-        raw_response = mock_llm_call(attempt)
-        
-        try:
-            valid_data = UserProfile.model_validate_json(raw_response)
-            print("Success! Valid JSON received:")
-            return valid_data
-        except ValidationError:
-            print("Validation failed (bad output rejected): Retrying...\n")
-            
-    raise RuntimeError("Failed to retrieve valid output after maximum retries.")
-
-if __name__ == "__main__":
-    result = get_valid_output()
-    print(result.model_dump_json(indent=2))
+## How to Run
+1. Install the required dependency:
+   ```bash
+   pip install pydantic
+   ```
+2. Run the script:
+   ```bash
+   python main.py
+   ```
